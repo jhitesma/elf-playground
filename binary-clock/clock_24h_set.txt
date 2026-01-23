@@ -11,137 +11,141 @@ Display alternates every 2 seconds:
 
 ADDR  CODE  INSTRUCTION     DESCRIPTION
 ----  ----  -----------     -----------
-; === INITIALIZATION (11 bytes) ===
-00    90    GHI R0          D = 0
-01    B2    PHI R2          R2.1 = 0
-02    B3    PHI R3          R3.1 = 0 (seconds)
-03    A3    PLO R3          R3.0 = 0
-04    B5    PHI R5          R5.1 = 0 (toggle)
-05    A5    PLO R5          R5.0 = 0 (minutes)
-06    A6    PLO R6          R6.0 = 0 (hours)
-07    F8    LDI 30
-08    30
-09    A2    PLO R2          R2 = 0x0030
-0A    E2    SEX R2          X = 2
+; === INITIALIZATION (12 bytes) ===
+; NOTE: Must use LDI 00, not GHI R0, because registers
+; are indeterminate after LOAD mode on COSMAC ELF!
+00    F8    LDI 00
+01    00                    D = 0 (explicit, safe)
+02    B2    PHI R2          R2.1 = 0
+03    B3    PHI R3          R3.1 = 0 (seconds)
+04    A3    PLO R3          R3.0 = 0
+05    B5    PHI R5          R5.1 = 0 (toggle)
+06    A5    PLO R5          R5.0 = 0 (minutes)
+07    A6    PLO R6          R6.0 = 0 (hours)
+08    F8    LDI 70
+09    70
+0A    A2    PLO R2          R2 = 0x0070
+0B    E2    SEX R2          X = 2
 
 ; === SET HOURS (12 bytes) ===
-0B    7B    SEQ             Q = 1 (hours mode)
+0C    7B    SEQ             Q = 1 (hours mode)
 set_hr:
-0C    6C    INP 4           Read switches
-0D    64    OUT 4           Display
-0E    22    DEC R2          Fix R2
-0F    3C    BN4 13          If INPUT pressed
-10    13
-11    30    BR 0C           Loop
-12    0C
-13    A6    PLO R6          Store hours
-14    34    B4 17           Wait for release
-15    17
-16    30    BR 14
-17    14
+0D    6C    INP 4           Read switches
+0E    64    OUT 4           Display
+0F    22    DEC R2          Fix R2
+10    3F    BN4 14          If INPUT pressed
+11    14
+12    30    BR 0D           Loop
+13    0D
+14    A6    PLO R6          Store hours
+15    37    B4 19           Wait for release
+16    19
+17    30    BR 15
+18    15
 
 ; === SET MINUTES (11 bytes) ===
-18    7A    REQ             Q = 0 (minutes mode)
+19    7A    REQ             Q = 0 (minutes mode)
 set_min:
-19    6C    INP 4
-1A    64    OUT 4
-1B    22    DEC R2
-1C    3C    BN4 20
-1D    20
-1E    30    BR 19
-1F    19
-20    A5    PLO R5          Store minutes
-21    34    B4 24           Wait for release
-22    24
-23    30    BR 21
-24    21
+1A    6C    INP 4
+1B    64    OUT 4
+1C    22    DEC R2
+1D    3F    BN4 21
+1E    21
+1F    30    BR 1A
+20    1A
+21    A5    PLO R5          Store minutes
+22    37    B4 26           Wait for release
+23    26
+24    30    BR 22
+25    22
 
 ; === START CLOCK ===
-25    7B    SEQ             Q = 1 (start showing hours)
+26    7B    SEQ             Q = 1 (start showing hours)
 
 ; === MAIN LOOP: DISPLAY (7 bytes) ===
-26    95    GHI R5          D = toggle
-27    3A    BNZ 2C          If != 0, show minutes
-28    2C
-29    86    GLO R6          D = hours
-2A    30    BR 2D
-2B    2D
-2C    85    GLO R5          D = minutes
-2D    52    STR R2
-2E    64    OUT 4
-2F    22    DEC R2
+27    95    GHI R5          D = toggle
+28    3A    BNZ 2D          If != 0, show minutes
+29    2D
+2A    86    GLO R6          D = hours
+2B    30    BR 2E
+2C    2E
+2D    85    GLO R5          D = minutes
+2E    52    STR R2
+2F    64    OUT 4
+30    22    DEC R2
 
 ; === 1-SECOND DELAY (7 bytes) ===
-30    F8    LDI 51          ** TIMING **
-31    51
-32    B4    PHI R4
-33    24    DEC R4
-34    94    GHI R4
-35    3A    BNZ 33
-36    33
+31    F8    LDI 51          ** TIMING **
+32    51
+33    B4    PHI R4
+34    24    DEC R4
+35    94    GHI R4
+36    3A    BNZ 34
+37    34
 
 ; === INCREMENT SECONDS (8 bytes) ===
-37    93    GHI R3
-38    FC    ADI 01
-39    01
-3A    B3    PHI R3
-3B    FF    SMI 3C
-3C    3C
-3D    3A    BNZ 56          check toggle
-3E    56
+38    93    GHI R3
+39    FC    ADI 01
+3A    01
+3B    B3    PHI R3
+3C    FF    SMI 3C
+3D    3C
+3E    3A    BNZ 57          check toggle
+3F    57
 
 ; === SECONDS -> MINUTES (10 bytes) ===
-3F    90    GHI R0
-40    B3    PHI R3
-41    85    GLO R5
-42    FC    ADI 01
-43    01
-44    A5    PLO R5
-45    FF    SMI 3C
-46    3C
-47    3A    BNZ 56
-48    56
+40    90    GHI R0
+41    B3    PHI R3
+42    85    GLO R5
+43    FC    ADI 01
+44    01
+45    A5    PLO R5
+46    FF    SMI 3C
+47    3C
+48    3A    BNZ 57
+49    57
 
 ; === MINUTES -> HOURS (12 bytes) ===
-49    90    GHI R0
-4A    A5    PLO R5
-4B    86    GLO R6
-4C    FC    ADI 01
-4D    01
-4E    A6    PLO R6
-4F    FF    SMI 18          D - 24
-50    18
-51    3A    BNZ 56
-52    56
+4A    90    GHI R0
+4B    A5    PLO R5
+4C    86    GLO R6
+4D    FC    ADI 01
+4E    01
+4F    A6    PLO R6
+50    FF    SMI 18          D - 24
+51    18
+52    3A    BNZ 57
+53    57
 
 ; === HOURS WRAP: 24 -> 0 (2 bytes) ===
-53    90    GHI R0
-54    A6    PLO R6
-55    C4    NOP
+54    90    GHI R0
+55    A6    PLO R6
+56    C4    NOP
 
 ; === TOGGLE DISPLAY (16 bytes) ===
-56    93    GHI R3
-57    FA    ANI 01
-58    01
-59    32    BZ 61
-5A    61
-5B    7A    REQ
-5C    F8    LDI 01
-5D    01
-5E    B5    PHI R5
-5F    30    BR 26
-60    26
-61    7B    SEQ
-62    90    GHI R0
-63    B5    PHI R5
-64    30    BR 26
-65    26
+57    93    GHI R3
+58    FA    ANI 01
+59    01
+5A    32    BZ 62
+5B    62
+5C    7A    REQ
+5D    F8    LDI 01
+5E    01
+5F    B5    PHI R5
+60    30    BR 27
+61    27
+62    7B    SEQ
+63    90    GHI R0
+64    B5    PHI R5
+65    30    BR 27
+66    27
 
-; === HEX DUMP (102 bytes) ===
-90 B2 B3 A3 B5 A5 A6 F8 30 A2 E2 7B 6C 64 22 3C 13 30 0C A6 34 17 30 14 7A 6C 64 22 3C 20 30 19 A5 34 24 30 21 7B 95 3A 2C 86 30 2D 85 52 64 22 F8 51 B4 24 94 3A 33 93 FC 01 B3 FF 3C 3A 56 90 B3 85 FC 01 A5 FF 3C 3A 56 90 A5 86 FC 01 A6 FF 18 3A 56 90 A6 C4 93 FA 01 32 61 7A F8 01 B5 30 26 7B 90 B5 30 26
+; === HEX DUMP (103 bytes) ===
+F8 00 B2 B3 A3 B5 A5 A6 F8 70 A2 E2 7B 6C 64 22 3F 14 30 0D A6 37 19 30 15 7A 6C 64 22 3F 21 30 1A A5 37 26 30 22 7B 95 3A 2D 86 30 2E 85 52 64 22 F8 51 B4 24 94 3A 34 93 FC 01 B3 FF 3C 3A 57 90 B3 85 FC 01 A5 FF 3C 3A 57 90 A5 86 FC 01 A6 FF 18 3A 57 90 A6 C4 93 FA 01 32 62 7A F8 01 B5 30 27 7B 90 B5 30 27
 
 ; === BYTE-PER-LINE ===
-90
+F8
+00
 B2
 B3
 A3
@@ -149,42 +153,42 @@ B5
 A5
 A6
 F8
-30
+70
 A2
 E2
 7B
 6C
 64
 22
-3C
-13
-30
-0C
-A6
-34
-17
-30
+3F
 14
+30
+0D
+A6
+37
+19
+30
+15
 7A
 6C
 64
 22
-3C
-20
-30
-19
-A5
-34
-24
-30
+3F
 21
+30
+1A
+A5
+37
+26
+30
+22
 7B
 95
 3A
-2C
+2D
 86
 30
-2D
+2E
 85
 52
 64
@@ -195,7 +199,7 @@ B4
 24
 94
 3A
-33
+34
 93
 FC
 01
@@ -203,7 +207,7 @@ B3
 FF
 3C
 3A
-56
+57
 90
 B3
 85
@@ -213,7 +217,7 @@ A5
 FF
 3C
 3A
-56
+57
 90
 A5
 86
@@ -223,7 +227,7 @@ A6
 FF
 18
 3A
-56
+57
 90
 A6
 C4
@@ -231,15 +235,15 @@ C4
 FA
 01
 32
-61
+62
 7A
 F8
 01
 B5
 30
-26
+27
 7B
 90
 B5
 30
-26
+27

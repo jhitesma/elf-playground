@@ -11,102 +11,106 @@ Timing calibrated for 1 MHz crystal (8 cycles/machine cycle).
 ADDR  CODE  INSTRUCTION     DESCRIPTION
 ----  ----  -----------     -----------
 ; === INITIALIZATION (13 bytes) ===
-00    90    GHI R0          D = 0
-01    B2    PHI R2          R2.1 = 0
-02    B3    PHI R3          R3.1 = 0 (seconds)
-03    A3    PLO R3          R3.0 = 0
-04    B5    PHI R5          R5.1 = 0 (toggle)
-05    A5    PLO R5          R5.0 = 0 (minutes)
-06    A6    PLO R6          R6.0 = 0 (hours = 0)
-07    F8    LDI 30
-08    30
-09    A2    PLO R2          R2 = 0x0030
-0A    E2    SEX R2          X = 2
-0B    7B    SEQ             Q = 1 (start showing hours)
+; NOTE: Must use LDI 00, not GHI R0, because registers
+; are indeterminate after LOAD mode on COSMAC ELF!
+00    F8    LDI 00
+01    00                    D = 0 (explicit, safe)
+02    B2    PHI R2          R2.1 = 0
+03    B3    PHI R3          R3.1 = 0 (seconds)
+04    A3    PLO R3          R3.0 = 0
+05    B5    PHI R5          R5.1 = 0 (toggle)
+06    A5    PLO R5          R5.0 = 0 (minutes)
+07    A6    PLO R6          R6.0 = 0 (hours = 0)
+08    F8    LDI 70
+09    70
+0A    A2    PLO R2          R2 = 0x0070
+0B    E2    SEX R2          X = 2
+0C    7B    SEQ             Q = 1 (start showing hours)
 
 ; === MAIN LOOP: DISPLAY (7 bytes) ===
-0C    95    GHI R5          D = toggle flag
-0D    3A    BNZ 12          If toggle != 0, show minutes
-0E    12
-0F    86    GLO R6          D = hours
-10    30    BR 13           Skip to display
-11    13
-12    85    GLO R5          D = minutes
-13    52    STR R2          Store for display
-14    64    OUT 4           Display value
-15    22    DEC R2          Fix R2
+0D    95    GHI R5          D = toggle flag
+0E    3A    BNZ 13          If toggle != 0, show minutes
+0F    13
+10    86    GLO R6          D = hours
+11    30    BR 14           Skip to display
+12    14
+13    85    GLO R5          D = minutes
+14    52    STR R2          Store for display
+15    64    OUT 4           Display value
+16    22    DEC R2          Fix R2
 
 ; === 1-SECOND DELAY (7 bytes) ===
-16    F8    LDI 51          ** TIMING: adjust for your crystal **
-17    51
-18    B4    PHI R4
-19    24    DEC R4
-1A    94    GHI R4
-1B    3A    BNZ 19
-1C    19
+17    F8    LDI 51          ** TIMING: adjust for your crystal **
+18    51
+19    B4    PHI R4
+1A    24    DEC R4
+1B    94    GHI R4
+1C    3A    BNZ 1A
+1D    1A
 
 ; === INCREMENT SECONDS (8 bytes) ===
-1D    93    GHI R3          D = seconds
-1E    FC    ADI 01
-1F    01
-20    B3    PHI R3
-21    FF    SMI 3C          D = D - 60
-22    3C
-23    3A    BNZ 3C          If != 60, check toggle
-24    3C
+1E    93    GHI R3          D = seconds
+1F    FC    ADI 01
+20    01
+21    B3    PHI R3
+22    FF    SMI 3C          D = D - 60
+23    3C
+24    3A    BNZ 3D          If != 60, check toggle
+25    3D
 
 ; === SECONDS -> MINUTES (10 bytes) ===
-25    90    GHI R0
-26    B3    PHI R3          seconds = 0
-27    85    GLO R5          D = minutes
-28    FC    ADI 01
-29    01
-2A    A5    PLO R5
-2B    FF    SMI 3C
-2C    3C
-2D    3A    BNZ 3C          If != 60, check toggle
-2E    3C
+26    90    GHI R0
+27    B3    PHI R3          seconds = 0
+28    85    GLO R5          D = minutes
+29    FC    ADI 01
+2A    01
+2B    A5    PLO R5
+2C    FF    SMI 3C
+2D    3C
+2E    3A    BNZ 3D          If != 60, check toggle
+2F    3D
 
 ; === MINUTES -> HOURS (13 bytes) ===
-2F    90    GHI R0
-30    A5    PLO R5          minutes = 0
-31    86    GLO R6          D = hours
-32    FC    ADI 01
-33    01
-34    A6    PLO R6
-35    FF    SMI 18          D = D - 24 (0x18)
-36    18
-37    3A    BNZ 3C          If != 24, check toggle
-38    3C
+30    90    GHI R0
+31    A5    PLO R5          minutes = 0
+32    86    GLO R6          D = hours
+33    FC    ADI 01
+34    01
+35    A6    PLO R6
+36    FF    SMI 18          D = D - 24 (0x18)
+37    18
+38    3A    BNZ 3D          If != 24, check toggle
+39    3D
 
 ; === HOURS WRAP: 24 -> 0 (2 bytes) ===
-39    90    GHI R0
-3A    A6    PLO R6          hours = 0
-3B    C4    NOP             (padding to keep addresses aligned)
+3A    90    GHI R0
+3B    A6    PLO R6          hours = 0
+3C    C4    NOP             (padding to keep addresses aligned)
 
 ; === TOGGLE DISPLAY (16 bytes) ===
-3C    93    GHI R3          D = seconds
-3D    FA    ANI 01
-3E    01
-3F    32    BZ 47           If even, show hours
-40    47
-41    7A    REQ             Q = 0 (minutes)
-42    F8    LDI 01
-43    01
-44    B5    PHI R5          toggle = 1
-45    30    BR 0C           Back to main
-46    0C
-47    7B    SEQ             Q = 1 (hours)
-48    90    GHI R0
-49    B5    PHI R5          toggle = 0
-4A    30    BR 0C
-4B    0C
+3D    93    GHI R3          D = seconds
+3E    FA    ANI 01
+3F    01
+40    32    BZ 48           If even, show hours
+41    48
+42    7A    REQ             Q = 0 (minutes)
+43    F8    LDI 01
+44    01
+45    B5    PHI R5          toggle = 1
+46    30    BR 0D           Back to main
+47    0D
+48    7B    SEQ             Q = 1 (hours)
+49    90    GHI R0
+4A    B5    PHI R5          toggle = 0
+4B    30    BR 0D
+4C    0D
 
-; === HEX DUMP (76 bytes) ===
-90 B2 B3 A3 B5 A5 A6 F8 30 A2 E2 7B 95 3A 12 86 30 13 85 52 64 22 F8 51 B4 24 94 3A 19 93 FC 01 B3 FF 3C 3A 3C 90 B3 85 FC 01 A5 FF 3C 3A 3C 90 A5 86 FC 01 A6 FF 18 3A 3C 90 A6 C4 93 FA 01 32 47 7A F8 01 B5 30 0C 7B 90 B5 30 0C
+; === HEX DUMP (77 bytes) ===
+F8 00 B2 B3 A3 B5 A5 A6 F8 70 A2 E2 7B 95 3A 13 86 30 14 85 52 64 22 F8 51 B4 24 94 3A 1A 93 FC 01 B3 FF 3C 3A 3D 90 B3 85 FC 01 A5 FF 3C 3A 3D 90 A5 86 FC 01 A6 FF 18 3A 3D 90 A6 C4 93 FA 01 32 48 7A F8 01 B5 30 0D 7B 90 B5 30 0D
 
 ; === BYTE-PER-LINE ===
-90
+F8
+00
 B2
 B3
 A3
@@ -114,16 +118,16 @@ B5
 A5
 A6
 F8
-30
+70
 A2
 E2
 7B
 95
 3A
-12
+13
 86
 30
-13
+14
 85
 52
 64
@@ -134,7 +138,7 @@ B4
 24
 94
 3A
-19
+1A
 93
 FC
 01
@@ -142,7 +146,7 @@ B3
 FF
 3C
 3A
-3C
+3D
 90
 B3
 85
@@ -152,7 +156,7 @@ A5
 FF
 3C
 3A
-3C
+3D
 90
 A5
 86
@@ -162,7 +166,7 @@ A6
 FF
 18
 3A
-3C
+3D
 90
 A6
 C4
@@ -170,18 +174,18 @@ C4
 FA
 01
 32
-47
+48
 7A
 F8
 01
 B5
 30
-0C
+0D
 7B
 90
 B5
 30
-0C
+0D
 
 DIFFERENCES FROM 12-HOUR VERSION:
 - Hours range: 00-17 (0-23) instead of 01-0C (1-12)
