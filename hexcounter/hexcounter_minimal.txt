@@ -1,8 +1,8 @@
 Hex Counter - Minimal Version (20 bytes)
 ========================================
 Most compact version possible: 20 bytes.
-ASSUMES: R3 = 0 after CPU reset (true per 1802 spec, but original
-code explicitly initializes R3 - this version skips that).
+Does not initialize R3, so the count starts from whatever R3 held
+(reset only sets R0, P, X, Q and IE). Accepted to save 2 bytes.
 
 ADDR  CODE  INSTRUCTION     DESCRIPTION
 ----  ----  -----------     -----------
@@ -57,10 +57,11 @@ B4
 30
 06
 
-NOTE: This version saves 2 bytes by not initializing R3.
-Per the CDP1802 datasheet, all registers are cleared on reset.
-If the counter starts at a value other than 00, use the 22-byte
-"efficient" version instead which explicitly initializes R3.
+NOTE: This version saves 2 bytes by not initializing R3. Reset only
+sets R0, P, X, Q and IE (CDP1802 data sheet), so the count starts
+from whatever R3 held at power-up. That is the accepted trade-off;
+for a count from 00, use the 22-byte "efficient" version, which
+initializes R3.
 
 TO ADJUST SPEED:
 Change byte at address 0C:

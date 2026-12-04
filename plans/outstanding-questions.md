@@ -39,6 +39,13 @@ the time as documented) and drop the xfail. If Q is lit with INPUT released, the
 inverted: make `ef4_inverted` the host default instead.
 **Until resolved:** don't trust the `_set` clocks; the plain clocks don't use
 INPUT and are fine.
+**Update 2026-12-04:** the COSMAC ELF manual (pp.40-41, "Q LED follows IN"
+and "Pushbutton Counter") documents the standard polarity for the PE Elf:
+pressing IN pulls the EF4 pin low, the EF4 flag reads 1, so `BN4` (3F)
+loops while IN is released and `B4` (37) loops while it is held. That
+matches the emulator and says the `_set` clocks are wrong on a stock Elf.
+Still to confirm on the user's PE Elf and, above all, the ELF II (not
+covered by the manual); `input_button_test.txt` settles both.
 
 ### Q-2 · Keypad hex counter branches on EF1, not EF4
 `hexcounter_keypad_delay.txt` has `3C` at 000E, listed as "BN4". 3C is
@@ -53,6 +60,19 @@ the keys. IN is only polled once per count, so it has to be held for up to
 one count period (~0.9 s at delay 80).
 **Action:** decide which version of the program to keep (this branch's or
 dc9b4e2's), change 3C to 37, and re-run `make test`.
+**Resolved 2026-12-04 (emulator):** kept main's 38-byte version and changed
+000E to `37` (B4) in table, dump, column and README; the test passes with
+the xfail removed. dc9b4e2's 54-byte version is dropped: besides the same
+`3C`, its `DEC R2` after `INP 4` assumes INP increments R(X) (it doesn't),
+so R2 ends at 002F and `STR R2` overwrites the operand of `BR 11` at 002E
+with 00. In the emulator it jumps to 0000 and halts on the `IDL` at 0001
+within 50 machine cycles of RUN, display frozen at 00; with `3C` that path
+runs on the first pass, which may be what the ELF II showed. Its premise,
+that a hex keypress also pulls EF4, is unverified (Q-5).
+Usability note: IN is polled once per count (~0.6 s at delay 80 and
+1.79 MHz), so IN must be held until the speed changes; a quick tap is
+usually missed. Polling IN inside the delay loop would fix that and can be
+done in fewer bytes (not yet done). Untested on hardware.
 
 ## 🟠 Needs the real hardware
 
@@ -64,6 +84,9 @@ emulator at 1 MHz a clock tick is 0.9957 s (+0.44%, ~6 min/day fast); at
 **Action:** confirm the crystal in the PE Elf, ELF II and Membership Card.
 If they're 1.79 MHz the clocks need a new delay structure (one LDI byte
 can't scale by 1.79 alone), and the hosts' `clock_hz` are right as they are.
+**Now pressing (2026-12-04):** the user hasn't run the clocks yet (too long
+to key in) and plans to load them with cosmac-loader. Settle the crystal
+before judging them on hardware.
 
 ### Q-5 · Host details assumed by the emulator
 PE Elf: 256 bytes repeating through the address space (A0-A7 decoded only).
@@ -96,6 +119,9 @@ sheet clears all registers on reset. With `--regs random` it starts counting
 from wherever R3 was (e.g. B8). Every other program sets what it uses.
 **Action:** either accept a random start (and fix the note), or use the
 22-byte `hexcounter_efficient.txt` as "minimal".
+**Decided 2026-12-04:** the random start is the accepted trade-off for
+minimal size. The listing's note now says so (it no longer claims reset
+clears all registers), and the test checks it counts up from anywhere.
 
 ### Q-6 · Branches
 `main`, `hexcounter`, `bouncing-ball` and `binary-clock` have diverged. This

@@ -7,8 +7,9 @@ HARDWARE:
 - 74C923 20-key encoder + 74C173 flip-flop for keypad
 - INP 4 reads keypad buffer (two hex digits)
 - OUT 4 writes to TIL311 display
-- EF4 = IN button status (0=pressed, 1=not pressed)
-- BN4 (3C) = Branch if IN button pressed
+- EF4 = IN button: the EF4 flag is 1 while IN is held (standard Elf
+  wiring, COSMAC ELF manual p.40-41; untested on the ELF II)
+- B4 (37) = Branch while IN button held
 
 HOW TO USE:
 1. Load and run the program - counter starts at medium speed (0x80)
@@ -17,7 +18,8 @@ HOW TO USE:
    - "8" then "0" = 0x80 (medium)
    - "1" then "0" = 0x10 (fast)
    - "0" then "1" = 0x01 (fastest)
-3. Press IN button to apply the new delay
+3. Hold IN to apply the new delay: it is checked once per count,
+   so hold it until the speed changes (up to one count period)
 4. Repeat steps 2-3 anytime to change speed
 
 NOTE: The keypad is a rolling buffer. Each keypress shifts:
@@ -44,7 +46,7 @@ ADDR  CODE  INSTRUCTION     DESCRIPTION
 0D    B4    PHI R4          R4.1 = 0x80
 
 ; --- MAIN LOOP ---
-0E    3C    BN4 22          If IN pressed, read new delay
+0E    37    B4 22           If IN held, read new delay
 0F    22
 
 ; --- DELAY SUBROUTINE ---
@@ -76,7 +78,7 @@ ADDR  CODE  INSTRUCTION     DESCRIPTION
 25    10
 
 ; --- HEX DUMP (38 bytes) ---
-64 00 90 B2 B3 A3 F8 30 A2 52 E2 F8 80 B4 3C 22 94 B5 32 1A 95 25 32 1A 30 14 13 83 52 64 22 C4 30 0E 6C B4 30 10
+64 00 90 B2 B3 A3 F8 30 A2 52 E2 F8 80 B4 37 22 94 B5 32 1A 95 25 32 1A 30 14 13 83 52 64 22 C4 30 0E 6C B4 30 10
 
 ; --- BYTE-PER-LINE (for manual entry) ---
 64
@@ -93,7 +95,7 @@ E2
 F8
 80
 B4
-3C
+37
 22
 94
 B5

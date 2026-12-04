@@ -45,12 +45,13 @@ def test_fixed_delay_counter_counts(prog):
 @pytest.mark.parametrize('prog', FIXED + SWITCHED)
 def test_counter_does_not_need_cleared_registers(prog):
     """After LOAD and RESET only R0, P, X, Q and IE are known; the rest hold noise."""
-    if prog.endswith('minimal.txt'):
-        pytest.xfail('Q-3: hexcounter_minimal never clears R3; it starts wherever R3 was')
     e = machine(prog, sw=0x01, regs='random', seed=11)
     e.run('4s')
     vals = e.display_values()
-    assert vals[0] in (0x00, 0x01) and counts_up(vals), vals[:8]
+    assert counts_up(vals), vals[:8]
+    if not prog.endswith('minimal.txt'):
+        # Q-3, decided: the minimal counter starts wherever R3 was
+        assert vals[0] in (0x00, 0x01), vals[:8]
 
 
 @pytest.mark.parametrize('prog', SWITCHED)
@@ -84,8 +85,6 @@ def test_display_follows_switches(prog):
     assert e.display_values()[-5:] == [0x00, 0x80, 0x01, 0xFF, 0x5A]
 
 
-@pytest.mark.xfail(strict=True, reason='Q-2: 3C at 000E is BN1, not BN4 (3F); EF1 is not '
-                   'connected, so the keypad is read on every pass and IN does nothing')
 def test_keypad_delay_applies_on_in():
     """AVI ELF II: starts at delay 80; two keys then IN set a new delay;
     keys alone change nothing."""
@@ -97,8 +96,9 @@ def test_keypad_delay_applies_on_in():
     c0 = e.out4_count
     e.run('2s')
     keys_only = e.out4_count - c0
-    e.at(f'{e.cycles}c', 'tap', '100ms')
-    e.run('0.2s')
+    # IN is polled once per count (~0.6 s at delay 80): hold it for a count
+    e.at(f'{e.cycles}c', 'tap', '1s')
+    e.run('1.1s')
     c1 = e.out4_count
     e.run('2s')
     after_in = e.out4_count - c1
