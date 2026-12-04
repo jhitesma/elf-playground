@@ -40,13 +40,13 @@ Set switches to FF for slowest counting, 01 for fastest.
 For the AVI ELF II with hex keypad, use `hexcounter_keypad_delay.txt`:
 
 ```
-64 00 90 B2 B3 A3 F8 30 A2 52 E2 F8 80 B4 3C 22 94 B5 32 1A 95 25 32 1A 30 14 13 83 52 64 22 C4 30 0E 6C B4 30 10
+64 00 90 B2 B3 A3 F8 30 A2 52 E2 F8 80 B4 37 22 94 B5 32 1A 95 25 32 1A 30 14 13 83 52 64 22 C4 30 0E 6C B4 30 10
 ```
 
 **How to use:**
 1. Load and run - counter starts at medium speed (0x80 delay)
 2. Press two hex keys to set new delay (e.g., "F" then "F" for 0xFF)
-3. Press **IN button** to apply the new delay
+3. **Hold IN** to apply the new delay (it is checked once per count, so hold it until the speed changes)
 4. Repeat steps 2-3 anytime to change speed
 
 **Delay examples:**
