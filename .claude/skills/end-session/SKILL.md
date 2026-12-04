@@ -1,0 +1,76 @@
+---
+name: end-session
+description: "Use when the user signals end-of-session (\"wrap up\", \"ending here\", \"EOD\", \"let's stop\", \"good for now\", \"/end-session\"). Updates plans/outstanding-questions.md with anything resolved or raised this session, then rewrites pickup-prompt.md so the next session can resume cold."
+---
+
+# End session
+
+Goal: leave the next session able to pick up without you in the room.
+
+## Steps
+
+1. **Sweep this session.** Identify:
+   - What got decided, built, or committed (programs, listings, emulator,
+     debugger, tests, dev container).
+   - What's still mid-stride or unanswered.
+   - Results from real hardware the user reported (PE Elf, AVI ELF II,
+     Membership Card): these settle questions the emulator can't.
+   - New concerns that surfaced (additions to `plans/outstanding-questions.md`).
+   - Concerns that resolved (decisions made, data sheet checks, hardware tests).
+
+2. **Check the tree is in a good state.**
+   - Run `make test`. If it fails, say so plainly in the pickup prompt; don't
+     paper over it. An xfail that started passing (strict) means a question
+     resolved: update its entry and drop the mark.
+   - If a listing changed, `make check` must pass (table, hex dump and
+     byte-per-line agree), and the program's README size and byte addresses
+     must match.
+
+3. **Update `plans/outstanding-questions.md`** if anything changed:
+   - Resolved items: prepend `**Decided/Resolved YYYY-MM-DD:**` with the finding.
+     Don't delete the entry — history matters and the alternatives stay useful.
+   - New items: add at the right tier, matching the existing format (severity
+     emoji, narrative, **Action:**, **Until resolved:** where relevant).
+
+4. **Rewrite `pickup-prompt.md`** with a prompt tailored to this session. Use
+   this shape:
+
+   ```
+   I'm picking up the elf-playground project (hand-keyed CDP1802 programs
+   for my COSMAC Elf, AVI ELF II and Membership Card, with the elfsim
+   emulator and debugger in bin/elf).
+   Before we do anything else, read these files in order:
+
+   1. CLAUDE.md — commands, layout and the rules that matter
+   2. README.md — the programs and the emulator
+   3. plans/outstanding-questions.md — concerns ranked by severity
+
+   Then summarize:
+
+   - Where we left off (last commit: <hash> on <branch>; make test: <pass/fail>)
+   - <2–3 specific carry-over items from this session>
+   - <The first thing I should be ready to discuss>
+
+   Don't propose code yet. After your summary, ask me how to proceed.
+   ```
+
+   Replace `<hash>` with the output of `git rev-parse --short HEAD` and
+   `<branch>` with `git branch --show-current`. Replace the bracketed lines
+   with what's genuinely open from this session — don't fabricate progress.
+
+5. **Show the user the diffs** (CLAUDE.md, outstanding-questions.md,
+   pickup-prompt.md) before saving anything irreversible. Offer to commit with
+   a one-line message like `Session wrap: <topic>`.
+
+6. **Ask if there's anything else to capture** before signing off.
+
+## Notes
+
+- `pickup-prompt.md` is the only thing the next session is guaranteed to see if
+  context is cold. Make it self-contained — the next Claude won't know what was
+  in the prior turn.
+- If nothing meaningfully shipped this session, the prompt should say so. Don't
+  pad.
+- If the user explicitly says "don't commit," skip the commit offer in step 5.
+- Adapted from the `end-session` skill in jhitesma/mgm-cloud-agents, via
+  jhitesma/cosmac-color-life.

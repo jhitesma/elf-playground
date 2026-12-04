@@ -1,0 +1,14 @@
+{
+  "name": "pe-elf",
+  "title": "COSMAC Elf (Popular Electronics, 1976)",
+  "clock_hz": 1789773,
+  "ram_size": 256,
+  "mirror": true,
+  "n2_decode": true,
+  "entry": "toggles",
+  "notes": [
+    "256 bytes of RAM decoded on A0-A7 only, so page 0 repeats through the address space.",
+    "Clock from the crystal; pass --clock if yours is not 1.79 MHz (the binary-clock listings assume 1 MHz).",
+    "Port 4 (switches, display) is decoded from N2 alone, so ports 4-7 all reach it (cosmac-vdp SPEC.md)."
+  ]
+}

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "elfsim"
+version = "0.1.0"
+description = "COSMAC Elf emulator and debugger for the elf-playground programs"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+elf = "elfsim.cli:main"
+
+[tool.setuptools]
+# Run from a checkout (bin/elf); hosts/ is read from the repository.
+packages = ["elfsim"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

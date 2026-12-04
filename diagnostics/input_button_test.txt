@@ -1,0 +1,32 @@
+INPUT Button Polarity Test
+==========================
+Lights the Q LED while EF4 reads 1. On the standard Elf wiring EF4 is 1
+while INPUT is held, so Q should light only while you hold INPUT.
+
+If Q is lit with INPUT released and goes out when you press it, your
+machine is wired the other way: run the emulator with --ef4-inverted.
+On the AVI ELF II, also try a hex key: if Q flickers, keypresses reach EF4.
+
+ADDR  CODE  INSTRUCTION     DESCRIPTION
+----  ----  -----------     -----------
+00    7A    REQ             Q = 0
+01    37    B4 05           If EF4 = 1, go light Q
+02    05
+03    30    BR 00           Otherwise loop with Q off
+04    00
+05    7B    SEQ             Q = 1
+06    30    BR 01           Keep testing
+07    01
+
+; --- HEX DUMP (8 bytes) ---
+7A 37 05 30 00 7B 30 01
+
+; --- BYTE-PER-LINE ---
+7A
+37
+05
+30
+00
+7B
+30
+01

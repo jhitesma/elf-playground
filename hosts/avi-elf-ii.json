@@ -1,0 +1,14 @@
+{
+  "name": "avi-elf-ii",
+  "title": "AVI ELF II Rev D (Netronics ELF II reproduction)",
+  "clock_hz": 1789773,
+  "ram_size": 32768,
+  "mirror": false,
+  "n2_decode": true,
+  "entry": "keypad",
+  "notes": [
+    "32 KB with the RAM jumpers as the user has them (cosmac-loader hosts/avi-elf-ii.json).",
+    "INP 4 reads the 74C923/74C173 keypad buffer: each key shifts the last digit up a nibble (`key` in the debugger).",
+    "Jumper J4 defaults to N2 alone, so ports 4-7 reach the keypad and display. EF1 is the 1861 (not modelled: reads 0)."
+  ]
+}

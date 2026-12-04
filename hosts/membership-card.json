@@ -1,0 +1,13 @@
+{
+  "name": "membership-card",
+  "title": "1802 Membership Card (Lee Hart)",
+  "clock_hz": 1789773,
+  "ram_size": 32768,
+  "mirror": false,
+  "n2_decode": true,
+  "entry": "toggles",
+  "notes": [
+    "RAM size and placement depend on the card's jumpers and ROM; 32 KB at 0000 is assumed.",
+    "Early cards drive the LEDs from OUT 5 or 7, later ones port 4; N2 is involved either way, modelled as N2 alone."
+  ]
+}

@@ -1,8 +1,17 @@
 # macOS
 .DS_Store
 
-# Claude Code session data
-.claude/
+# Claude Code: personal settings stay local; .claude/skills/ is shared
+.claude/settings.local.json
+# Project memory stash (persists via the workspace bind mount; restored by post-create)
+.claude-memory/
 
 # Editor settings (optional - remove if you want to share these)
 .vscode/
+
+# Build and test output
+build/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
